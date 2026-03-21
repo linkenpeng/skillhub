@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw Skills Hub - 技能分享平台</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="container">
+                <div class="navbar-brand">
+                    <h1>OpenClaw Skills</h1>
+                </div>
+                <div class="navbar-menu" id="mainMenu">
+                    <a href="#" onclick="router.navigate('home')" class="nav-link">首页</a>
+                    <span id="authLinks" style="display: none;">
+                        <a href="#" onclick="router.navigate('profile')" class="nav-link">个人中心</a>
+                        <a href="#" onclick="auth.logout()" class="nav-link">退出登录</a>
+                    </span>
+                    <span id="guestLinks">
+                        <a href="#" onclick="router.navigate('login')" class="nav-link">登录</a>
+                        <a href="#" onclick="router.navigate('register')" class="nav-link">注册</a>
+                    </span>
+                </div>
+                <button class="menu-toggle" id="menuToggle">☰</button>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="main-content container" id="mainContent">
+            <!-- 内容会在这里动态加载 -->
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="container">
+                <p>&copy; 2026 OpenClaw Skills Hub. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/skills.js"></script>
+    <script src="js/categories.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
