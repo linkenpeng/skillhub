@@ -39,8 +39,6 @@ body {
     color: var(--text-primary);
     line-height: 1.6;
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
 }
 
 .container {
@@ -86,6 +84,7 @@ body {
     padding: 8px 12px;
     border-radius: 4px;
     transition: var(--transition);
+    cursor: pointer;
 }
 
 .nav-link:hover {
@@ -102,6 +101,40 @@ body {
 }
 
 /* ===================================
+   Category Tabs (平铺展示)
+   =================================== */
+
+.category-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.category-tab {
+    padding: 8px 16px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.category-tab:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background-color: var(--primary-lighter);
+}
+
+.category-tab.active {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+/* ===================================
    Profile Layout with Sidebar (Left Menu)
    =================================== */
 
@@ -109,6 +142,7 @@ body {
     display: grid;
     grid-template-columns: 240px 1fr;
     gap: 24px;
+    padding: 32px 0;
 }
 
 .profile-sidebar {
@@ -174,22 +208,7 @@ body {
    =================================== */
 
 .main-content {
-    flex: 1;
     padding: 32px 0;
-}
-
-.page {
-    display: none;
-}
-
-.page.active {
-    display: block;
-    animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
 }
 
 /* ===================================
@@ -524,11 +543,6 @@ body {
     font-size: 14px;
 }
 
-.auth-footer a {
-    color: var(--primary-color);
-    text-decoration: none;
-}
-
 /* ===================================
    Top Ranking
    =================================== */
@@ -547,6 +561,7 @@ body {
     background-color: var(--primary-lighter);
     border-radius: var(--radius);
     transition: var(--transition);
+    cursor: pointer;
 }
 
 .ranking-item:hover {
@@ -590,58 +605,6 @@ body {
 .ranking-stats {
     font-size: 12px;
     color: var(--text-tertiary);
-}
-
-/* ===================================
-   Profile / Dashboard
-   =================================== */
-
-.profile-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-}
-
-.profile-title {
-    font-size: 24px;
-    font-weight: 600;
-}
-
-.tab-nav {
-    display: flex;
-    border-bottom: 1px solid var(--border-color);
-    margin-bottom: 24px;
-    gap: 4px;
-}
-
-.tab-btn {
-    padding: 12px 24px;
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    font-size: 14px;
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: var(--transition);
-}
-
-.tab-btn:hover {
-    color: var(--primary-color);
-}
-
-.tab-btn.active {
-    color: var(--primary-color);
-    border-bottom-color: var(--primary-color);
-}
-
-.tab-content {
-    display: none;
-}
-
-.tab-content.active {
-    display: block;
-    animation: fadeIn 0.3s ease;
 }
 
 /* ===================================
@@ -730,37 +693,6 @@ body {
 }
 
 /* ===================================
-   Filter Bar
-   =================================== */
-
-.filter-bar {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-    align-items: center;
-}
-
-.filter-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.filter-item label {
-    font-size: 14px;
-    color: var(--text-secondary);
-    white-space: nowrap;
-}
-
-.filter-item select {
-    padding: 8px 12px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius);
-    background-color: var(--bg-secondary);
-}
-
-/* ===================================
    Footer
    =================================== */
 
@@ -831,22 +763,18 @@ body {
    Modal
    =================================== */
 
-.modal {
-    display: none;
+.modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     background-color: rgba(0, 0, 0, 0.5);
-    z-index: 1000;
+    display: flex;
     align-items: center;
     justify-content: center;
     padding: 16px;
-}
-
-.modal.active {
-    display: flex;
+    z-index: 1000;
     animation: fadeIn 0.3s ease;
 }
 
@@ -859,6 +787,11 @@ body {
     overflow-y: auto;
     box-shadow: var(--shadow-hover);
     animation: slideUp 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 @keyframes slideUp {
@@ -924,8 +857,34 @@ body {
 }
 
 /* ===================================
+   Home Layout
+   =================================== */
+
+.home-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+}
+
+/* ===================================
+   App Container
+   =================================== */
+
+#app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===================================
    Responsive
    =================================== */
+
+@media (max-width: 968px) {
+    .home-layout {
+        grid-template-columns: 1fr;
+    }
+}
 
 @media (max-width: 768px) {
     .navbar-menu {
@@ -955,11 +914,6 @@ body {
         flex-wrap: wrap;
     }
 
-    .tab-nav {
-        overflow-x: auto;
-        white-space: nowrap;
-    }
-
     .skill-detail-header {
         flex-direction: column;
         gap: 16px;
@@ -969,14 +923,10 @@ body {
         font-size: 24px;
     }
 
-    .filter-bar {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
     /* Profile sidebar responsive */
     .profile-layout {
         grid-template-columns: 1fr;
+        padding: 16px 0;
     }
 
     .profile-sidebar {
@@ -1001,6 +951,13 @@ body {
         border-left: none;
         border-bottom-color: var(--primary-color);
     }
+
+    /* Category tabs responsive */
+    .category-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 8px;
+    }
 }
 
 /* ===================================
@@ -1014,15 +971,12 @@ body {
     color: var(--text-primary);
 }
 
-/* 首页左右布局 */
-.home-layout {
-    display: grid;
-    grid-template-columns: 1fr 320px;
-    gap: 24px;
+/* fade animation */
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.3s ease;
 }
-
-@media (max-width: 968px) {
-    .home-layout {
-        grid-template-columns: 1fr;
-    }
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
 }
