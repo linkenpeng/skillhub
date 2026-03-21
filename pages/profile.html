@@ -32,43 +32,49 @@
             const isAdmin = Auth.isAdmin();
 
             let html = `
-                <div class="profile-header">
-                    <h2 class="profile-title">个人中心</h2>
-                    <span class="role-badge ${user.role === 'admin' ? 'role-admin' : 'role-user'}">
-                        ${user.role === 'admin' ? '管理员' : '普通用户'}
-                    </span>
-                </div>
-
-                <div class="tab-nav">
-                    <button class="tab-btn active" data-tab="profile" onclick="switchTab('profile')">个人资料</button>
-                    <button class="tab-btn" data-tab="my-skills" onclick="switchTab('my-skills')">我的技能</button>
-                    <button class="tab-btn" data-tab="my-favorites" onclick="switchTab('my-favorites')">我的收藏</button>
-                    ${isAdmin ? `
-                        <button class="tab-btn" data-tab="review" onclick="switchTab('review')">技能审核</button>
-                        <button class="tab-btn" data-tab="categories" onclick="switchTab('categories')">分类管理</button>
-                    ` : ''}
-                </div>
-
-                <div id="tab-profile" class="tab-content active">
-                    ${renderProfileTab(user)}
-                </div>
-
-                <div id="tab-my-skills" class="tab-content">
-                    ${renderMySkillsTab()}
-                </div>
-
-                <div id="tab-my-favorites" class="tab-content">
-                    ${renderMyFavoritesTab()}
-                </div>
-
-                ${isAdmin ? `
-                    <div id="tab-review" class="tab-content">
-                        ${renderReviewTab()}
+                <div class="profile-layout">
+                    <div class="profile-sidebar">
+                        <div class="profile-user-info">
+                            <div class="profile-user-name">${Skills.escapeHtml(user.nickname || user.username)}</div>
+                            <div class="profile-user-role">${user.role === 'admin' ? '管理员' : '普通用户'}</div>
+                        </div>
+                        <div class="profile-sidebar-menu">
+                            <button class="sidebar-link active" data-tab="profile" onclick="switchTab('profile')">👤 个人资料</button>
+                            <button class="sidebar-link" data-tab="my-skills" onclick="switchTab('my-skills')">📝 我的技能</button>
+                            <button class="sidebar-link" data-tab="my-favorites" onclick="switchTab('my-favorites')">🤍 我的收藏</button>
+                            ${isAdmin ? `
+                                <button class="sidebar-link" data-tab="review" onclick="switchTab('review')">🔍 技能审核</button>
+                                <button class="sidebar-link" data-tab="categories" onclick="switchTab('categories')">📁 分类管理</button>
+                            ` : ''}
+                            <button class="sidebar-link" onclick="Auth.logout()" style="border-top: 1px solid var(--border-color-light); margin-top: 10px; color: var(--danger-color);">
+                                🚪 退出登录
+                            </button>
+                        </div>
                     </div>
-                    <div id="tab-categories" class="tab-content">
-                        ${renderCategoriesTab()}
+
+                    <div class="profile-content">
+                        <div id="tab-profile" class="card tab-content active">
+                            ${renderProfileTab(user)}
+                        </div>
+
+                        <div id="tab-my-skills" class="card tab-content">
+                            ${renderMySkillsTab()}
+                        </div>
+
+                        <div id="tab-my-favorites" class="card tab-content">
+                            ${renderMyFavoritesTab()}
+                        </div>
+
+                        ${isAdmin ? `
+                            <div id="tab-review" class="card tab-content">
+                                ${renderReviewTab()}
+                            </div>
+                            <div id="tab-categories" class="card tab-content">
+                                ${renderCategoriesTab()}
+                            </div>
+                        ` : ''}
                     </div>
-                ` : ''}
+                </div>
 
                 <!-- 模态框 -->
                 <div id="skillModal" class="modal">
@@ -304,13 +310,13 @@
         }
 
         function switchTab(tabName) {
-            document.querySelectorAll('.tab-btn').forEach(btn => {
+            document.querySelectorAll('.sidebar-link').forEach(btn => {
                 btn.classList.remove('active');
             });
             document.querySelectorAll('.tab-content').forEach(content => {
                 content.classList.remove('active');
             });
-            document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add('active');
+            document.querySelector(`.sidebar-link[data-tab="${tabName}"]`).classList.add('active');
             document.getElementById(`tab-${tabName}`).classList.add('active');
         }
 
