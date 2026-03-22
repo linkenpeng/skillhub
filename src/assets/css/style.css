@@ -42,7 +42,7 @@ body {
 }
 
 .container {
-    max-width: 1200px;
+    width: 1200px;
     margin: 0 auto;
     padding: 0 16px;
 }
@@ -519,12 +519,12 @@ body {
    =================================== */
 
 .auth-container {
-    max-width: 480px;
+    max-width: 640px;
     margin: 40px auto;
 }
 
 .auth-container .card {
-    padding: 32px;
+    padding: 40px;
 }
 
 .auth-title {
@@ -864,6 +864,40 @@ body {
     display: grid;
     grid-template-columns: 1fr 320px;
     gap: 24px;
+}
+
+/* ===================================
+   Skills Container
+   =================================== */
+
+.skills-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.skills-divider {
+    height: 1px;
+    background: linear-gradient(to right, var(--border-color-light), var(--primary-light), var(--border-color-light));
+    margin: 24px 0;
+}
+
+.skills-subtitle {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+}
+
+/* ===================================
+   Tab Content
+   =================================== */
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
 }
 
 /* ===================================

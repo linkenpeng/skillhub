@@ -1,8 +1,8 @@
 <template>
   <div class="home-layout">
     <div class="main-section">
-      <div class="card">
-        <h2 class="section-title">技能搜索</h2>
+      <div class="card skills-container">
+        <h2 class="section-title">技能中心</h2>
         <div class="search-box">
           <input
             v-model="searchKeyword"
@@ -35,19 +35,19 @@
             </div>
           </div>
         </div>
-      </div>
 
-      <h2 class="section-title" style="margin-top: 24px;">全部技能</h2>
-      <div v-if="filteredSkills.length === 0" class="card">
-        <div class="empty-state-text">没有找到相关技能</div>
-      </div>
-      <div v-else class="grid">
-        <SkillCard
-          v-for="skill in filteredSkills"
-          :key="skill.id"
-          :skill="skill"
-          @click="viewDetail(skill.id)"
-        />
+        <div class="skills-divider"></div>
+        <h3 class="skills-subtitle">全部技能</h3>
+
+        <div v-if="filteredSkills.length === 0" class="empty-state-text">没有找到相关技能</div>
+        <div v-else class="grid">
+          <SkillCard
+            v-for="skill in filteredSkills"
+            :key="skill.id"
+            :skill="skill"
+            @click="viewDetail(skill.id)"
+          />
+        </div>
       </div>
     </div>
 
