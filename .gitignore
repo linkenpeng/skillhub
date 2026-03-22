@@ -2,6 +2,7 @@
 node_modules/
 package-lock.json
 yarn.lock
+pnpm-lock.yaml
 
 # OS files
 .DS_Store
@@ -22,12 +23,10 @@ build/
 .cache/
 .tmp/
 
-# Data
-*.db
-*.sqlite
-*.json
-!package.json
-!demo-data.json
+# Local environment
+.env
+.env.local
+.env.*.local
 
 # Logs
 logs
@@ -36,11 +35,12 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Local environment
-.env
-.env.local
-.env.*.local
-
 # Coverage
 coverage/
 .nyc_output/
+
+# VSCode
+*.code-workspace
+
+# Local env files
+.env*.local
