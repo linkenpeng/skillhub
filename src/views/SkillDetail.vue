@@ -53,6 +53,7 @@
 <script>
 import { computed, onMounted, ref } from 'vue'
 import { useStore } from 'vuex'
+import { useRouter } from 'vue-router'
 
 export default {
   name: 'SkillDetail',
@@ -63,6 +64,7 @@ export default {
     }
   },
   setup(props) {
+    const router = useRouter()
     const store = useStore()
     const skill = ref(null)
     const isLoggedIn = computed(() => store.getters.isLoggedIn)
@@ -80,7 +82,7 @@ export default {
     }
 
     const goHome = () => {
-      window.appNavigate('home')
+      router.push({ name: 'home' })
     }
 
     const formatDate = (dateStr) => {

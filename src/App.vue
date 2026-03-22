@@ -6,14 +6,12 @@
           <h1 @click="navigate('home')" style="cursor: pointer;">OpenClaw Skills</h1>
         </div>
         <div class="navbar-menu" :class="{ 'mobile-open': mobileMenuOpen }" id="mainMenu">
-          <a class="nav-link" @click="navigate('home')">首页</a>
           <template v-if="isLoggedIn">
-            <a class="nav-link" @click="navigate('profile')">个人中心</a>
+            <a class="nav-link" @click="navigate('home')">首页</a>
             <a class="nav-link" @click="handleLogout">退出登录</a>
           </template>
           <template v-else>
             <a class="nav-link" @click="navigate('login')">登录</a>
-            <a class="nav-link" @click="navigate('register')">注册</a>
           </template>
         </div>
         <button class="menu-toggle" @click="toggleMobileMenu">☰</button>
@@ -21,11 +19,7 @@
     </nav>
 
     <main class="container main-content">
-      <Home v-if="currentPage === 'home'" />
-      <Login v-else-if="currentPage === 'login'" />
-      <Register v-else-if="currentPage === 'register'" />
-      <Profile v-else-if="currentPage === 'profile'" />
-      <SkillDetail v-else-if="currentPage === 'skill-detail'" :skill-id="currentParams.id" />
+      <router-view />
     </main>
 
     <footer class="footer">
@@ -37,56 +31,41 @@
 </template>
 
 <script>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useStore } from 'vuex'
-
-import Home from './views/Home.vue'
-import Login from './views/Login.vue'
-import Register from './views/Register.vue'
-import Profile from './views/Profile.vue'
-import SkillDetail from './views/SkillDetail.vue'
+import { useRouter } from 'vue-router'
 
 export default {
   name: 'App',
-  components: {
-    Home,
-    Login,
-    Register,
-    Profile,
-    SkillDetail
-  },
-  data() {
-    return {
-      currentPage: 'home',
-      currentParams: {},
-      mobileMenuOpen: false
-    }
-  },
   setup() {
+    const router = useRouter()
     const store = useStore()
+    const mobileMenuOpen = ref(false)
+
     const isLoggedIn = computed(() => store.getters.isLoggedIn)
+
+    const navigate = (page, params = {}) => {
+      router.push({ name: page, params })
+      mobileMenuOpen.value = false
+      window.scrollTo(0, 0)
+    }
+
+    const toggleMobileMenu = () => {
+      mobileMenuOpen.value = !mobileMenuOpen.value
+    }
+
+    const handleLogout = () => {
+      store.dispatch('logout')
+      router.push({ name: 'home' })
+    }
+
     return {
       isLoggedIn,
-      store
+      mobileMenuOpen,
+      navigate,
+      toggleMobileMenu,
+      handleLogout
     }
-  },
-  methods: {
-    navigate(page, params = {}) {
-      this.currentPage = page
-      this.currentParams = params
-      this.mobileMenuOpen = false
-      window.scrollTo(0, 0)
-    },
-    toggleMobileMenu() {
-      this.mobileMenuOpen = !this.mobileMenuOpen
-    },
-    handleLogout() {
-      this.store.dispatch('logout')
-      this.navigate('home')
-    }
-  },
-  created() {
-    window.appNavigate = this.navigate
   }
 }
 </script>

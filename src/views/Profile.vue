@@ -1,58 +1,6 @@
 <template>
   <div class="profile-layout">
-    <div class="profile-sidebar">
-      <div class="profile-user-info">
-        <div class="profile-user-name">{{ currentUser.nickname || currentUser.username }}</div>
-        <div class="profile-user-role">{{ currentUser.role === 'admin' ? '管理员' : '普通用户' }}</div>
-      </div>
-      <div class="profile-sidebar-menu">
-        <button
-          class="sidebar-link"
-          :class="{ active: activeTab === 'profile' }"
-          @click="activeTab = 'profile'"
-        >
-          👤 个人资料
-        </button>
-        <button
-          class="sidebar-link"
-          :class="{ active: activeTab === 'my-skills' }"
-          @click="activeTab = 'my-skills'"
-        >
-          📝 我的技能
-        </button>
-        <button
-          class="sidebar-link"
-          :class="{ active: activeTab === 'my-favorites' }"
-          @click="activeTab = 'my-favorites'"
-        >
-          🤍 我的收藏
-        </button>
-        <template v-if="isAdmin">
-          <button
-            class="sidebar-link"
-            :class="{ active: activeTab === 'review' }"
-            @click="activeTab = 'review'"
-          >
-            🔍 技能审核
-          </button>
-          <button
-            class="sidebar-link"
-            :class="{ active: activeTab === 'categories' }"
-            @click="activeTab = 'categories'"
-          >
-            📁 分类管理
-          </button>
-        </template>
-        <button
-          class="sidebar-link"
-          @click="handleLogout"
-          style="border-top: 1px solid var(--border-color-light); margin-top: 10px; color: var(--danger-color);"
-        >
-          🚪 退出登录
-        </button>
-      </div>
-    </div>
-
+    <ProfileSidebar :active-tab="activeTab" />
     <div class="profile-content">
       <!-- 个人资料 -->
       <div id="tab-profile" class="card tab-content" :class="{ active: activeTab === 'profile' }">
@@ -75,25 +23,6 @@
             <input type="text" :value="currentUser.role === 'admin' ? '管理员' : '普通用户'" disabled>
           </div>
           <button type="submit" class="btn btn-primary">保存修改</button>
-        </form>
-
-        <hr style="margin: 32px 0; border: none; border-top: 1px solid #eee;">
-
-        <h3 style="margin-bottom: 16px;">修改密码</h3>
-        <form @submit.prevent="handleChangePassword">
-          <div class="form-group">
-            <label>原密码</label>
-            <input v-model="passwordForm.oldPassword" type="password" placeholder="请输入原密码">
-          </div>
-          <div class="form-group">
-            <label>新密码</label>
-            <input v-model="passwordForm.newPassword" type="password" placeholder="请输入新密码（至少6位）">
-          </div>
-          <div class="form-group">
-            <label>确认新密码</label>
-            <input v-model="passwordForm.confirmNewPassword" type="password" placeholder="再次输入新密码">
-          </div>
-          <button type="submit" class="btn btn-secondary">修改密码</button>
         </form>
       </div>
 
@@ -286,18 +215,29 @@
 </template>
 
 <script>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useStore } from 'vuex'
+import { useRouter, useRoute } from 'vue-router'
 import SkillCard from '../components/SkillCard.vue'
+import ProfileSidebar from '../components/ProfileSidebar.vue'
 
 export default {
   name: 'Profile',
   components: {
-    SkillCard
+    SkillCard,
+    ProfileSidebar
   },
-  setup() {
+  props: {
+    tab: {
+      type: String,
+      default: 'profile'
+    }
+  },
+  setup(props) {
+    const router = useRouter()
+    const route = useRoute()
     const store = useStore()
-    const activeTab = ref('profile')
+    const activeTab = ref(props.tab || 'profile')
     const currentUser = computed(() => store.getters.currentUser)
     const isAdmin = computed(() => store.getters.isAdmin)
     const categories = computed(() => store.state.categories)
@@ -309,13 +249,6 @@ export default {
     const profileForm = ref({
       nickname: currentUser.value.nickname || '',
       email: currentUser.value.email || ''
-    })
-
-    // 密码表单
-    const passwordForm = ref({
-      oldPassword: '',
-      newPassword: '',
-      confirmNewPassword: ''
     })
 
     // 技能模态框
@@ -337,6 +270,17 @@ export default {
     })
     const categoryModalTitle = computed(() => categoryForm.value.id ? '编辑分类' : '新增分类')
 
+    // 监听路由参数变化
+    watch(() => route.params.tab, (newTab) => {
+      if (newTab) {
+        activeTab.value = newTab
+      }
+    })
+
+    const navigateToTab = (tab) => {
+      router.push({ name: 'profile-tab', params: { tab } })
+    }
+
     const handleUpdateProfile = async () => {
       const result = await store.dispatch('updateProfile', {
         nickname: profileForm.value.nickname,
@@ -345,28 +289,13 @@ export default {
       alert(result.message)
     }
 
-    const handleChangePassword = async () => {
-      if (passwordForm.value.newPassword !== passwordForm.value.confirmNewPassword) {
-        alert('两次输入的新密码不一致')
-        return
-      }
-      const result = await store.dispatch('changePassword', {
-        oldPassword: passwordForm.value.oldPassword,
-        newPassword: passwordForm.value.newPassword
-      })
-      alert(result.message)
-      if (result.success) {
-        passwordForm.value = { oldPassword: '', newPassword: '', confirmNewPassword: '' }
-      }
-    }
-
     const handleLogout = async () => {
       await store.dispatch('logout')
-      window.appNavigate('home')
+      router.push({ name: 'home' })
     }
 
     const viewDetail = (id) => {
-      window.appNavigate('skill-detail', { id })
+      router.push({ name: 'skill-detail', params: { id } })
     }
 
     // 技能操作
@@ -513,15 +442,14 @@ export default {
       myFavorites,
       pendingSkills,
       profileForm,
-      passwordForm,
       skillModalVisible,
       skillForm,
       skillModalTitle,
       categoryModalVisible,
       categoryForm,
       categoryModalTitle,
+      navigateToTab,
       handleUpdateProfile,
-      handleChangePassword,
       handleLogout,
       viewDetail,
       openAddSkillModal,

@@ -10,6 +10,7 @@
         <div class="form-group">
           <label>密码</label>
           <input v-model="form.password" type="password" placeholder="请输入密码">
+          <div v-if="errorMessage" class="form-error">{{ errorMessage }}</div>
         </div>
         <button type="submit" class="btn btn-primary btn-block">登录</button>
       </form>
@@ -31,35 +32,39 @@
 <script>
 import { ref } from 'vue'
 import { useStore } from 'vuex'
+import { useRouter } from 'vue-router'
 
 export default {
   name: 'Login',
   setup() {
+    const router = useRouter()
     const store = useStore()
+    const errorMessage = ref('')
     const form = ref({
       username: '',
       password: ''
     })
 
     const handleLogin = async () => {
+      errorMessage.value = ''
       const result = await store.dispatch('login', {
         username: form.value.username,
         password: form.value.password
       })
       if (result.success) {
-        alert(result.message)
-        window.appNavigate('profile')
+        router.push({ name: 'profile' })
       } else {
-        alert(result.message)
+        errorMessage.value = result.message
       }
     }
 
     const goRegister = () => {
-      window.appNavigate('register')
+      router.push({ name: 'register' })
     }
 
     return {
       form,
+      errorMessage,
       handleLogin,
       goRegister
     }

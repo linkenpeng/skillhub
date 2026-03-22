@@ -36,10 +36,12 @@
 <script>
 import { ref } from 'vue'
 import { useStore } from 'vuex'
+import { useRouter } from 'vue-router'
 
 export default {
   name: 'Register',
   setup() {
+    const router = useRouter()
     const store = useStore()
     const form = ref({
       username: '',
@@ -72,14 +74,14 @@ export default {
 
       if (result.success) {
         alert(result.message)
-        window.appNavigate('login')
+        router.push({ name: 'login' })
       } else {
         alert(result.message)
       }
     }
 
     const goLogin = () => {
-      window.appNavigate('login')
+      router.push({ name: 'login' })
     }
 
     return {
