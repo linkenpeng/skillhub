@@ -176,8 +176,16 @@
             </div>
             <div class="form-group">
               <label>技能压缩包</label>
-              <input type="file" accept=".zip,.rar,.7z">
-              <div class="form-hint">纯静态演示，实际文件上传功能需要后端支持</div>
+              <input
+                type="file"
+                accept=".zip,.rar,.7z,.tar.gz"
+                ref="zipFileInput"
+                @change="handleFileChange"
+              >
+              <div class="form-hint">支持 .zip .rar .tar.gz，最大 50MB</div>
+              <div v-if="currentFileName" style="margin-top: 8px; font-size: 14px; color: var(--text-secondary);">
+                已选择：{{ currentFileName }}
+              </div>
             </div>
           </div>
           <div class="modal-footer">
@@ -215,7 +223,7 @@
 </template>
 
 <script>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter, useRoute } from 'vue-router'
 import SkillCard from '../components/SkillCard.vue'
@@ -247,8 +255,8 @@ export default {
 
     // 个人资料表单
     const profileForm = ref({
-      nickname: currentUser.value.nickname || '',
-      email: currentUser.value.email || ''
+      nickname: '',
+      email: ''
     })
 
     // 技能模态框
@@ -259,6 +267,8 @@ export default {
       description: '',
       categoryId: ''
     })
+    const currentFileName = ref('')
+    const selectedFile = ref(null)
     const skillModalTitle = computed(() => skillForm.value.id ? '编辑技能' : '新增技能')
 
     // 分类模态框
@@ -270,10 +280,34 @@ export default {
     })
     const categoryModalTitle = computed(() => categoryForm.value.id ? '编辑分类' : '新增分类')
 
+    // 初始化表单
+    onMounted(() => {
+      if (currentUser.value) {
+        profileForm.value = {
+          nickname: currentUser.value.nickname || '',
+          email: currentUser.value.email || ''
+        }
+      }
+      // 加载数据
+      if (store.state.categories.length === 0) {
+        store.dispatch('fetchCategories')
+      }
+    })
+
     // 监听路由参数变化
     watch(() => route.params.tab, (newTab) => {
       if (newTab) {
         activeTab.value = newTab
+      }
+    })
+
+    // 监听当前用户更新表单
+    watch(currentUser, () => {
+      if (currentUser.value) {
+        profileForm.value = {
+          nickname: currentUser.value.nickname || '',
+          email: currentUser.value.email || ''
+        }
       }
     })
 
@@ -298,9 +332,20 @@ export default {
       router.push({ name: 'skill-detail', params: { id } })
     }
 
+    // 文件选择
+    const handleFileChange = (event) => {
+      const file = event.target.files[0]
+      if (file) {
+        selectedFile.value = file
+        currentFileName.value = file.name
+      }
+    }
+
     // 技能操作
     const openAddSkillModal = () => {
       skillForm.value = { id: null, name: '', description: '', categoryId: '' }
+      selectedFile.value = null
+      currentFileName.value = ''
       skillModalVisible.value = true
     }
 
@@ -311,11 +356,15 @@ export default {
         description: skill.description,
         categoryId: skill.categoryId
       }
+      selectedFile.value = null
+      currentFileName.value = ''
       skillModalVisible.value = true
     }
 
     const closeSkillModal = () => {
       skillModalVisible.value = false
+      selectedFile.value = null
+      currentFileName.value = ''
     }
 
     const saveSkill = async () => {
@@ -323,6 +372,20 @@ export default {
         alert('请填写必填项（名称、描述、分类）')
         return
       }
+
+      // 获取分类名称
+      const category = categories.value.find(c => c.id === skillForm.value.categoryId)
+
+      const formData = new FormData()
+      formData.append('name', skillForm.value.name)
+      formData.append('description', skillForm.value.description)
+      formData.append('categoryId', skillForm.value.categoryId)
+      formData.append('categoryName', category ? category.name : '')
+
+      if (selectedFile.value) {
+        formData.append('zipFile', selectedFile.value)
+      }
+
       let result
       if (skillForm.value.id) {
         result = await store.dispatch('updateSkill', {
@@ -330,15 +393,12 @@ export default {
           data: {
             name: skillForm.value.name,
             description: skillForm.value.description,
-            categoryId: skillForm.value.categoryId
+            categoryId: skillForm.value.categoryId,
+            categoryName: category ? category.name : ''
           }
         })
       } else {
-        result = await store.dispatch('addSkill', {
-          name: skillForm.value.name,
-          description: skillForm.value.description,
-          categoryId: skillForm.value.categoryId
-        })
+        result = await store.dispatch('createSkill', formData)
       }
       alert(result.message)
       if (result.success) {
@@ -448,10 +508,12 @@ export default {
       categoryModalVisible,
       categoryForm,
       categoryModalTitle,
+      currentFileName,
       navigateToTab,
       handleUpdateProfile,
       handleLogout,
       viewDetail,
+      handleFileChange,
       openAddSkillModal,
       openEditSkillModal,
       closeSkillModal,

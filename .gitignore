@@ -44,3 +44,9 @@ coverage/
 
 # Local env files
 .env*.local
+
+# SQLite database
+data.db
+
+# Uploaded files
+server/uploads/

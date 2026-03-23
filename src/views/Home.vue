@@ -88,26 +88,33 @@ export default {
     const store = useStore()
     const searchKeyword = ref('')
     const currentCategory = ref(null)
-    const filteredSkills = ref([])
 
     const categories = computed(() => store.state.categories)
+    const filteredSkills = computed(() =>
+      store.getters.searchSkills(searchKeyword.value, currentCategory.value)
+    )
     const topRanked = computed(() => store.getters.topRanked)
 
     const filterSkills = () => {
-      filteredSkills.value = store.getters.searchSkills(searchKeyword.value, currentCategory.value)
+      // 响应式计算自动处理
     }
 
     const selectCategory = (categoryId) => {
       currentCategory.value = categoryId
-      filterSkills()
     }
 
     const viewDetail = (id) => {
       router.push({ name: 'skill-detail', params: { id } })
     }
 
-    onMounted(() => {
-      filterSkills()
+    onMounted(async () => {
+      // 确保分类和技能已加载
+      if (store.state.categories.length === 0) {
+        await store.dispatch('fetchCategories')
+      }
+      if (store.state.skills.length === 0) {
+        await store.dispatch('fetchSkills')
+      }
     })
 
     return {
