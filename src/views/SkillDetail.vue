@@ -34,9 +34,9 @@
     <div class="skill-detail-info">
       <h4>📦 下载信息</h4>
       <p>文件名：{{ skill.zipFile }}</p>
-      <button class="btn btn-primary">点击下载</button>
-      <p style="margin-top: 12px; font-size: 14px; color: var(--text-secondary);">
-        注意：这是纯静态演示，实际下载功能需要后端服务器支持
+      <button class="btn btn-primary" @click="handleDownload" :disabled="!skill.zipFile">点击下载</button>
+      <p v-if="!skill.zipFile" style="margin-top: 12px; font-size: 14px; color: var(--text-secondary);">
+        未上传压缩包文件
       </p>
     </div>
 
@@ -45,7 +45,7 @@
       <p style="margin-bottom: 12px;">复制以下链接分享给他人，打开直接查看此技能：</p>
       <div style="display: flex; gap: 8px;">
         <input type="text" :value="shareUrl" readonly class="form-control" style="flex: 1;" />
-        <button class="btn btn-secondary" @click="copyShareLink" ref="copyBtn">
+        <button class="btn btn-secondary" @click="copyShareLink">
           {{ copyText }}
         </button>
       </div>
@@ -65,6 +65,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
+import { skills } from '../api/index.js'
 
 export default {
   name: 'SkillDetail',
@@ -86,14 +87,32 @@ export default {
     const copyText = ref('复制链接')
     const shareUrl = ref('')
 
-    onMounted(() => {
+    onMounted(async () => {
+      // 先从store找，找不到再从API加载
       skill.value = store.state.skills.find(s => s.id === props.skillId)
+      if (!skill.value) {
+        try {
+          const res = await skills.detail(props.skillId)
+          skill.value = res.skill
+        } catch (e) {
+          console.error('加载技能失败', e)
+        }
+      }
       // 生成分享链接
       shareUrl.value = window.location.origin + window.location.pathname + '#/skill/' + props.skillId
     })
 
     const toggleFavorite = async () => {
       await store.dispatch('toggleFavorite', props.skillId)
+    }
+
+    const handleDownload = async () => {
+      if (skill.value.zipFile) {
+        // 记录下载次数
+        await store.dispatch('recordDownload', props.skillId)
+        // 打开下载链接
+        window.open('/uploads/' + skill.value.zipFile, '_blank')
+      }
     }
 
     const goHome = () => {
@@ -155,7 +174,8 @@ export default {
       formatDate,
       getStatusBadgeClass,
       getStatusText,
-      copyShareLink
+      copyShareLink,
+      handleDownload
     }
   }
 }
