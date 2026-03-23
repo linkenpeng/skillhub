@@ -145,13 +145,16 @@ export default createStore({
     categories: loadFromStorage('oc_categories', defaultCategories),
     skills: loadFromStorage('oc_skills', defaultSkills),
     currentUser: JSON.parse(localStorage.getItem('oc_current_user') || 'null'),
-    favorites: loadFromStorage('oc_favorites', {})
+    favorites: loadFromStorage('oc_favorites', {}),
+    theme: loadFromStorage('oc_theme', 'light') // light | dark
   },
 
   getters: {
     isLoggedIn: state => !!state.currentUser,
     isAdmin: state => state.currentUser && state.currentUser.role === 'admin',
     currentUser: state => state.currentUser,
+    currentTheme: state => state.theme,
+    isDarkMode: state => state.theme === 'dark',
 
     approvedSkills: state => {
       if (state.currentUser && state.currentUser.role === 'admin') {
@@ -321,6 +324,17 @@ export default createStore({
 
     SAVE_TO_STORAGE(state, key) {
       localStorage.setItem(key, JSON.stringify(state[key.split('_')[1]]))
+    },
+
+    SET_THEME(state, theme) {
+      state.theme = theme
+      localStorage.setItem('oc_theme', JSON.stringify(theme))
+      // 同步到 html class
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark-mode')
+      } else {
+        document.documentElement.classList.remove('dark-mode')
+      }
     }
   },
 
@@ -483,6 +497,12 @@ export default createStore({
       }
       commit('DELETE_CATEGORY', id)
       return { success: true, message: '删除成功' }
+    },
+
+    toggleTheme({ state, commit }) {
+      const newTheme = state.theme === 'light' ? 'dark' : 'light'
+      commit('SET_THEME', newTheme)
+      return { success: true, theme: newTheme }
     }
   }
 })

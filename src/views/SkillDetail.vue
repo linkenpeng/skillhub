@@ -40,6 +40,17 @@
       </p>
     </div>
 
+    <div class="skill-detail-info">
+      <h4>🔗 分享链接</h4>
+      <p style="margin-bottom: 12px;">复制以下链接分享给他人，打开直接查看此技能：</p>
+      <div style="display: flex; gap: 8px;">
+        <input type="text" :value="shareUrl" readonly class="form-control" style="flex: 1;" />
+        <button class="btn btn-secondary" @click="copyShareLink" ref="copyBtn">
+          {{ copyText }}
+        </button>
+      </div>
+    </div>
+
     <div style="margin-top: 24px;">
       <button class="btn btn-outline" @click="goHome">返回首页</button>
     </div>
@@ -72,9 +83,13 @@ export default {
       if (!isLoggedIn.value) return false
       return store.getters.isFavorite(props.skillId)
     })
+    const copyText = ref('复制链接')
+    const shareUrl = ref('')
 
     onMounted(() => {
       skill.value = store.state.skills.find(s => s.id === props.skillId)
+      // 生成分享链接
+      shareUrl.value = window.location.origin + window.location.pathname + '#/skill/' + props.skillId
     })
 
     const toggleFavorite = async () => {
@@ -107,15 +122,40 @@ export default {
       return map[status] || status
     }
 
+    const copyShareLink = async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl.value)
+        copyText.value = '已复制!'
+        setTimeout(() => {
+          copyText.value = '复制链接'
+        }, 2000)
+      } catch (e) {
+        // 降级方案
+        const input = document.createElement('input')
+        input.value = shareUrl.value
+        document.body.appendChild(input)
+        input.select()
+        document.execCommand('copy')
+        document.body.removeChild(input)
+        copyText.value = '已复制!'
+        setTimeout(() => {
+          copyText.value = '复制链接'
+        }, 2000)
+      }
+    }
+
     return {
       skill,
       isLoggedIn,
       isFavorite,
+      shareUrl,
+      copyText,
       toggleFavorite,
       goHome,
       formatDate,
       getStatusBadgeClass,
-      getStatusText
+      getStatusText,
+      copyShareLink
     }
   }
 }
