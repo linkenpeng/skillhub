@@ -2,6 +2,19 @@
 
 const API_BASE = import.meta.env.DEV ? '/api' : '/api';
 
+// 错误消息映射
+const ERROR_MESSAGES = {
+  400: '请求参数错误',
+  401: '未登录或登录已过期',
+  403: '没有权限访问',
+  404: '请求的资源不存在',
+  500: '服务器内部错误',
+  502: '后端服务未启动',
+  503: '服务暂时不可用',
+  'ECONNREFUSED': '无法连接到服务器，请确认后端服务是否已启动',
+  'NETWORK_ERROR': '网络连接失败，请检查网络'
+};
+
 // 统一请求处理
 async function request(url, options = {}) {
   const defaultOptions = {
@@ -21,11 +34,30 @@ async function request(url, options = {}) {
     config.body = JSON.stringify(options.body);
   }
 
-  const response = await fetch(API_BASE + url, config);
-  const data = await response.json();
+  let response, data;
+  try {
+    response = await fetch(API_BASE + url, config);
+    data = await response.json().catch(() => ({ error: '服务器响应解析失败' }));
+  } catch (error) {
+    if (error.message.includes('ECONNREFUSED') || error.message.includes('Failed to fetch')) {
+      throw new Error(ERROR_MESSAGES['ECONNREFUSED']);
+    }
+    throw new Error(ERROR_MESSAGES['NETWORK_ERROR'] || error.message);
+  }
 
   if (!response.ok) {
-    throw new Error(data.error || '请求失败');
+    const errorMsg = data.error || ERROR_MESSAGES[response.status] || `请求失败 (${response.status})`;
+    console.error(`API请求失败 [${response.status}] ${API_BASE + url}:`, data);
+
+    // 401错误，清除token并跳转登录
+    if (response.status === 401) {
+      localStorage.removeItem('oc_token');
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
+    }
+
+    throw new Error(errorMsg);
   }
 
   return data;

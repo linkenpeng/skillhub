@@ -77,6 +77,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
 import SkillCard from '../components/SkillCard.vue'
+import { toast } from '../components/Toast.vue'
 
 export default {
   name: 'Home',
@@ -108,12 +109,22 @@ export default {
     }
 
     onMounted(async () => {
-      // 确保分类和技能已加载
-      if (store.state.categories.length === 0) {
-        await store.dispatch('fetchCategories')
-      }
-      if (store.state.skills.length === 0) {
-        await store.dispatch('fetchSkills')
+      try {
+        // 确保分类和技能已加载
+        if (store.state.categories.length === 0) {
+          const result = await store.dispatch('fetchCategories')
+          if (!result.success) {
+            toast.error(result.message || '加载分类失败')
+          }
+        }
+        if (store.state.skills.length === 0) {
+          const result = await store.dispatch('fetchSkills')
+          if (!result.success) {
+            toast.error(result.message || '加载技能失败')
+          }
+        }
+      } catch (error) {
+        toast.error('加载数据失败，请检查网络连接或后端服务是否已启动')
       }
     })
 

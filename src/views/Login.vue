@@ -33,6 +33,7 @@
 import { ref } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
+import { toast } from '../components/Toast.vue'
 
 export default {
   name: 'Login',
@@ -52,9 +53,11 @@ export default {
         password: form.value.password
       })
       if (result.success) {
+        toast.success('登录成功')
         router.push({ name: 'profile' })
       } else {
         errorMessage.value = result.message
+        toast.error(result.message)
       }
     }
 
