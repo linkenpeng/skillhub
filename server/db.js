@@ -209,7 +209,7 @@ const initDefaultData = async (db) => {
 
     for (const skill of defaultSkills) {
       await db.run(`
-        INSERT INTO skills (id, name, description, categoryId, categoryName, authorId, authorName, status, downloadCount, favoriteCount, zipFile, createdAt, updatedAt)
+        INSERT INTO skills (id, name, description, categoryId, categoryName, authorId, authorName, status, downloadCount, favoriteCount, zipFile, rejectReason, createdAt, updatedAt)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
         skill.id,
@@ -223,6 +223,7 @@ const initDefaultData = async (db) => {
         skill.downloadCount,
         skill.favoriteCount,
         skill.zipFile,
+        null,
         new Date().toISOString(),
         new Date().toISOString()
       );
