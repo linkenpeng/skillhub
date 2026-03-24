@@ -105,8 +105,8 @@ router.post('/', authMiddleware, upload.single('zipFile'), async (req, res) => {
 
   try {
     await db.run(`
-      INSERT INTO skills (id, name, description, categoryId, categoryName, authorId, authorName, status, downloadCount, favoriteCount, zipFile, createdAt, updatedAt)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO skills (id, name, description, categoryId, categoryName, authorId, authorName, status, downloadCount, favoriteCount, zipFile, rejectReason, createdAt, updatedAt)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
       id,
       name,
@@ -119,6 +119,7 @@ router.post('/', authMiddleware, upload.single('zipFile'), async (req, res) => {
       0,
       0,
       zipFile,
+      null,
       new Date().toISOString(),
       new Date().toISOString()
     );
