@@ -36,6 +36,6 @@ app.get('*', (req, res) => {
 
 // 启动服务器
 app.listen(PORT, () => {
-  console.log(`🚀 OpenClaw Skills Hub Server running on http://localhost:${PORT}`);
+  console.log(`🚀 SkillHub Hub Server running on http://localhost:${PORT}`);
   console.log(`📝 API endpoints: /api/*`);
 });

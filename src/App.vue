@@ -3,7 +3,7 @@
     <nav class="navbar">
       <div class="container">
         <div class="navbar-brand">
-          <h1 @click="navigate('home')" style="cursor: pointer;">OpenClaw Skills</h1>
+          <h1 @click="navigate('home')" style="cursor: pointer;">SkillHub</h1>
         </div>
         <div class="navbar-right">
           <div class="navbar-menu" id="mainMenu">
@@ -27,7 +27,7 @@
 
     <footer class="footer">
       <div class="container">
-        <p>&copy; 2026 OpenClaw Skills Hub. All rights reserved.</p>
+        <p>&copy; 2026 SkillHub Hub. All rights reserved.</p>
       </div>
     </footer>
 

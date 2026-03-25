@@ -1,7 +1,7 @@
 {
   "name": "openclaw-skills-hub",
   "version": "1.0.0",
-  "description": "OpenClaw Skills Hub - Vue 3 + Node.js 全栈技能分享平台",
+  "description": "SkillHub Hub - Vue 3 + Node.js 全栈技能分享平台",
   "type": "module",
   "scripts": {
     "dev": "vite",

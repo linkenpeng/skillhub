@@ -1,4 +1,4 @@
-# OpenClaw Skills Hub - Vue 3 版本
+# SkillHub Hub - Vue 3 版本
 
 一个基于 **Vue 3.6** + **Vite** + **Vuex** 开发的 OpenClaw 技能分享平台纯静态网站。
 
