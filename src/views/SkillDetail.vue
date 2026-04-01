@@ -110,8 +110,13 @@ export default {
       if (skill.value.zipFile) {
         // 记录下载次数
         await store.dispatch('recordDownload', props.skillId)
-        // 打开下载链接
-        window.open('/uploads/' + skill.value.zipFile, '_blank')
+        // 创建隐藏的a标签触发下载
+        const link = document.createElement('a')
+        link.href = '/uploads/' + skill.value.zipFile
+        link.download = skill.value.zipFile
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
       }
     }
 
