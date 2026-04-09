@@ -57,6 +57,18 @@ const initTables = async () => {
       PRIMARY KEY (userId, skillId)
     )
   `);
+
+  // 创建评分表 - 用户对技能评分 (1-5星)
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS ratings (
+      userId TEXT NOT NULL,
+      skillId TEXT NOT NULL,
+      rating INTEGER NOT NULL,
+      createdAt TEXT DEFAULT ${isSQLite() ? "CURRENT_TIMESTAMP" : "NOW()"},
+      updatedAt TEXT DEFAULT ${isSQLite() ? "CURRENT_TIMESTAMP" : "NOW()"},
+      PRIMARY KEY (userId, skillId)
+    )
+  `);
 };
 
 /**
@@ -218,6 +230,25 @@ const initDefaultData = async () => {
         now,
         now
       );
+    }
+
+    // 添加一些初始评分数据
+    const initialRatings = [
+      { userId: '1', skillId: '1', rating: 5 },
+      { userId: '2', skillId: '1', rating: 4 },
+      { userId: '1', skillId: '2', rating: 5 },
+      { userId: '2', skillId: '2', rating: 5 },
+      { userId: '1', skillId: '3', rating: 4 },
+      { userId: '2', skillId: '3', rating: 4 },
+      { userId: '1', skillId: '4', rating: 5 },
+      { userId: '1', skillId: '5', rating: 4 },
+    ];
+
+    for (const r of initialRatings) {
+      await db.run(`
+        INSERT OR IGNORE INTO ratings (userId, skillId, rating, createdAt, updatedAt)
+        VALUES (?, ?, ?, ?, ?)
+      `, r.userId, r.skillId, r.rating, now, now);
     }
   }
 };

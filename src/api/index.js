@@ -158,6 +158,14 @@ export const skills = {
 
   toggleFavorite: (skillId) => request(`/skills/favorites/toggle/${skillId}`, {
     method: 'POST'
+  }),
+
+  // 评分
+  getRatings: (skillId) => request(`/skills/ratings/${skillId}`, { method: 'GET' }),
+
+  rateSkill: (skillId, rating) => request(`/skills/ratings/${skillId}`, {
+    method: 'POST',
+    body: { rating }
   })
 };
 

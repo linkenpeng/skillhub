@@ -267,4 +267,89 @@ router.post('/favorites/toggle/:skillId', authMiddleware, async (req, res) => {
   }
 });
 
+// ================ 评分功能 ================
+
+// 获取技能评分信息（平均评分 + 用户自己的评分）
+router.get('/ratings/:skillId', async (req, res) => {
+  const { skillId } = req.params;
+  const userId = req.user?.id; // 如果登录了，返回用户自己的评分
+
+  // 获取平均评分和评分人数
+  const stats = await db.get(`
+    SELECT AVG(rating) as averageRating, COUNT(*) as ratingCount
+    FROM ratings WHERE skillId = ?
+  `, skillId);
+
+  let userRating = null;
+  if (userId) {
+    const userRate = await db.get(`
+      SELECT rating FROM ratings WHERE userId = ? AND skillId = ?
+    `, userId, skillId);
+    if (userRate) {
+      userRating = userRate.rating;
+    }
+  }
+
+  res.json({
+    averageRating: stats.averageRating ? parseFloat(stats.averageRating.toFixed(1)) : 0,
+    ratingCount: stats.ratingCount || 0,
+    userRating
+  });
+});
+
+// 提交/更新评分
+router.post('/ratings/:skillId', authMiddleware, async (req, res) => {
+  const { skillId } = req.params;
+  const { rating } = req.body;
+  const userId = req.user.id;
+
+  // 验证评分范围 1-5
+  if (!rating || rating < 1 || rating > 5 || !Number.isInteger(rating)) {
+    return res.status(400).json({ error: '评分必须是 1-5 之间的整数' });
+  }
+
+  // 检查技能是否存在
+  const skill = await db.get('SELECT id FROM skills WHERE id = ?', skillId);
+  if (!skill) {
+    return res.status(404).json({ error: '技能不存在' });
+  }
+
+  try {
+    // 检查是否已经评过分
+    const existing = await db.get(`
+      SELECT * FROM ratings WHERE userId = ? AND skillId = ?
+    `, userId, skillId);
+
+    if (existing) {
+      // 更新评分
+      await db.run(`
+        UPDATE ratings SET rating = ?, updatedAt = ?
+        WHERE userId = ? AND skillId = ?
+      `, rating, new Date().toISOString(), userId, skillId);
+    } else {
+      // 新增评分
+      await db.run(`
+        INSERT INTO ratings (userId, skillId, rating, createdAt, updatedAt)
+        VALUES (?, ?, ?, ?, ?)
+      `, userId, skillId, rating, new Date().toISOString(), new Date().toISOString());
+    }
+
+    // 获取新的平均评分
+    const stats = await db.get(`
+      SELECT AVG(rating) as averageRating, COUNT(*) as ratingCount
+      FROM ratings WHERE skillId = ?
+    `, skillId);
+
+    res.json({
+      success: true,
+      message: '评分成功',
+      userRating: rating,
+      averageRating: stats.averageRating ? parseFloat(stats.averageRating.toFixed(1)) : 0,
+      ratingCount: stats.ratingCount || 0
+    });
+  } catch (err) {
+    res.status(500).json({ error: '评分失败: ' + err.message });
+  }
+});
+
 export default router;

@@ -1077,3 +1077,40 @@ body {
 .fade-leave-to {
     opacity: 0;
 }
+
+/* ===================================
+   Rating Stars (评分星星)
+   =================================== */
+
+.rating-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.rating-stars {
+    display: flex;
+    gap: 4px;
+}
+
+.rating-star {
+    font-size: 32px;
+    color: #ccc;
+    cursor: pointer;
+    transition: var(--transition);
+    line-height: 1;
+}
+
+.rating-star:hover {
+    transform: scale(1.1);
+}
+
+.rating-star.active {
+    color: #ffc107;
+}
+
+.rating-hint {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
