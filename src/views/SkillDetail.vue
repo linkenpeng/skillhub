@@ -17,9 +17,11 @@
     </div>
 
     <div class="skill-detail-meta">
-      <span>👤 作者：{{ skill.authorName }}</span>
+      <span>👤 作者：<a class="author-link" @click="goToAuthor(skill.authorId)">{{ skill.authorName }}</a></span>
       <span>⬇️ 下载：{{ skill.downloadCount || 0 }}</span>
       <span>❤️ 收藏：{{ skill.favoriteCount || 0 }}</span>
+      <span v-if="ratingCount > 0">⭐ 评分：{{ averageRating }} ({{ ratingCount }}人评分)</span>
+      <span v-else>⭐ 暂无评分</span>
       <span>📅 创建：{{ formatDate(skill.createdAt) }}</span>
     </div>
 
@@ -38,6 +40,28 @@
       <p v-if="!skill.zipFile" style="margin-top: 12px; font-size: 14px; color: var(--text-secondary);">
         未上传压缩包文件
       </p>
+    </div>
+
+    <div class="skill-detail-info" v-if="isLoggedIn">
+      <h4>⭐ 评分</h4>
+      <div class="rating-container">
+        <div class="rating-stars">
+          <span
+            v-for="star in 5"
+            :key="star"
+            class="rating-star"
+            :class="{ 'active': star <= (userRating || hoverRating) }"
+            @click="handleRate(star)"
+            @mouseenter="hoverRating = star"
+            @mouseleave="hoverRating = userRating"
+          >
+            ★
+          </span>
+        </div>
+        <div class="rating-hint">
+          {{ getRatingHint() }}
+        </div>
+      </div>
     </div>
 
     <div class="skill-detail-info">
@@ -87,6 +111,45 @@ export default {
     const copyText = ref('复制链接')
     const shareUrl = ref('')
 
+    // 评分相关
+    const averageRating = ref(0)
+    const ratingCount = ref(0)
+    const userRating = ref(null)
+    const hoverRating = ref(null)
+
+    const loadRating = async () => {
+      try {
+        const res = await skills.getRatings(props.skillId)
+        averageRating.value = res.averageRating
+        ratingCount.value = res.ratingCount
+        userRating.value = res.userRating
+        hoverRating.value = res.userRating
+      } catch (e) {
+        console.error('加载评分失败', e)
+      }
+    }
+
+    const handleRate = async (rating) => {
+      try {
+        const res = await skills.rateSkill(props.skillId, rating)
+        if (res.success) {
+          userRating.value = rating
+          averageRating.value = res.averageRating
+          ratingCount.value = res.ratingCount
+        }
+      } catch (e) {
+        console.error('评分失败', e)
+        alert(e.message)
+      }
+    }
+
+    const getRatingHint = () => {
+      const rating = userRating.value || hoverRating.value
+      if (!rating) return '点击星星进行评分'
+      const hints = ['很差', '一般', '不错', '推荐', '非常推荐']
+      return hints[rating - 1]
+    }
+
     onMounted(async () => {
       // 先从store找，找不到再从API加载
       skill.value = store.state.skills.find(s => s.id === props.skillId)
@@ -100,6 +163,8 @@ export default {
       }
       // 生成分享链接
       shareUrl.value = window.location.origin + window.location.pathname + '#/skill/' + props.skillId
+      // 加载评分
+      await loadRating()
     })
 
     const toggleFavorite = async () => {
@@ -110,13 +175,22 @@ export default {
       if (skill.value.zipFile) {
         // 记录下载次数
         await store.dispatch('recordDownload', props.skillId)
-        // 打开下载链接
-        window.open('/uploads/' + skill.value.zipFile, '_blank')
+        // 创建隐藏的a标签触发下载
+        const link = document.createElement('a')
+        link.href = '/uploads/' + skill.value.zipFile
+        link.download = skill.value.zipFile
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
       }
     }
 
     const goHome = () => {
       router.push({ name: 'home' })
+    }
+
+    const goToAuthor = (authorId) => {
+      router.push({ name: 'author', authorId })
     }
 
     const formatDate = (dateStr) => {
@@ -169,8 +243,16 @@ export default {
       isFavorite,
       shareUrl,
       copyText,
+      // 评分相关
+      averageRating,
+      ratingCount,
+      userRating,
+      hoverRating,
+      handleRate,
+      getRatingHint,
       toggleFavorite,
       goHome,
+      goToAuthor,
       formatDate,
       getStatusBadgeClass,
       getStatusText,
@@ -180,3 +262,15 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.author-link {
+  color: var(--primary-color);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.author-link:hover {
+  text-decoration: underline;
+}
+</style>

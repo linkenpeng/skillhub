@@ -111,11 +111,12 @@ export const categories = {
 
 // ================ 技能相关 ================
 export const skills = {
-  list: (keyword = null, categoryId = null) => {
+  list: (keyword = null, categoryId = null, tag = null) => {
     let url = '/skills';
     const params = new URLSearchParams();
     if (keyword) params.append('keyword', keyword);
     if (categoryId) params.append('categoryId', categoryId);
+    if (tag) params.append('tag', tag);
     if (params.toString()) url += `?${params.toString()}`;
     return request(url, { method: 'GET' });
   },
@@ -158,7 +159,18 @@ export const skills = {
 
   toggleFavorite: (skillId) => request(`/skills/favorites/toggle/${skillId}`, {
     method: 'POST'
-  })
+  }),
+
+  // 评分
+  getRatings: (skillId) => request(`/skills/ratings/${skillId}`, { method: 'GET' }),
+
+  rateSkill: (skillId, rating) => request(`/skills/ratings/${skillId}`, {
+    method: 'POST',
+    body: { rating }
+  }),
+
+  // 作者主页
+  getAuthor: (authorId) => request(`/skills/author/${authorId}`, { method: 'GET' })
 };
 
 export default { auth, categories, skills };

@@ -16,9 +16,19 @@
       </button>
     </div>
     <p class="skill-description">{{ skill.description }}</p>
+    <div v-if="skill.tags" class="skill-tags">
+      <span
+        v-for="tag in parsedTags"
+        :key="tag"
+        class="skill-tag"
+        @click.stop="$emit('tag-click', tag)"
+      >
+        #{{ tag }}
+      </span>
+    </div>
     <div class="skill-card-footer">
       <div class="skill-meta">
-        👤 {{ skill.authorName }} |
+        👤 <a class="author-link" @click.stop="$emit('author-click', skill.authorId)">{{ skill.authorName }}</a> |
         ⬇️ {{ skill.downloadCount || 0 }} |
         ❤️ {{ skill.favoriteCount || 0 }}
       </div>
@@ -38,11 +48,17 @@ export default {
       required: true
     }
   },
-  emits: ['click'],
+  emits: ['click', 'tag-click', 'author-click'],
   setup(props, { emit }) {
     const store = useStore()
     const isLoggedIn = computed(() => store.getters.isLoggedIn)
     const isFavorite = computed(() => store.getters.isFavorite(props.skill.id))
+
+    // 解析标签（逗号分隔的字符串转数组）
+    const parsedTags = computed(() => {
+      if (!props.skill.tags) return []
+      return props.skill.tags.split(',').map(t => t.trim()).filter(t => t)
+    })
 
     const toggleFavorite = async () => {
       await store.dispatch('toggleFavorite', props.skill.id)
@@ -69,6 +85,7 @@ export default {
     return {
       isLoggedIn,
       isFavorite,
+      parsedTags,
       toggleFavorite,
       getStatusBadgeClass,
       getStatusText
@@ -76,3 +93,38 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.skill-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  background-color: var(--primary-lighter);
+  color: var(--primary-color);
+  border-radius: 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.skill-tag:hover {
+  background-color: var(--primary-light);
+  transform: scale(1.05);
+}
+
+.author-link {
+  color: var(--primary-color);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.author-link:hover {
+  text-decoration: underline;
+}
+</style>
