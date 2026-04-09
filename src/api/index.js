@@ -111,11 +111,12 @@ export const categories = {
 
 // ================ 技能相关 ================
 export const skills = {
-  list: (keyword = null, categoryId = null) => {
+  list: (keyword = null, categoryId = null, tag = null) => {
     let url = '/skills';
     const params = new URLSearchParams();
     if (keyword) params.append('keyword', keyword);
     if (categoryId) params.append('categoryId', categoryId);
+    if (tag) params.append('tag', tag);
     if (params.toString()) url += `?${params.toString()}`;
     return request(url, { method: 'GET' });
   },

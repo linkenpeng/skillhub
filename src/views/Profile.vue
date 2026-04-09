@@ -171,6 +171,11 @@
               </select>
             </div>
             <div class="form-group">
+              <label>标签</label>
+              <input v-model="skillForm.tags" type="text" placeholder="多个标签用逗号分隔，例如：工具,搜索,开源">
+              <div class="form-hint">多个标签使用英文逗号 , 分隔，建议填写 2-5 个标签</div>
+            </div>
+            <div class="form-group">
               <label>技能描述 *</label>
               <textarea v-model="skillForm.description" placeholder="描述您的技能功能和特点"></textarea>
             </div>
@@ -265,7 +270,8 @@ export default {
       id: null,
       name: '',
       description: '',
-      categoryId: ''
+      categoryId: '',
+      tags: ''
     })
     const currentFileName = ref('')
     const selectedFile = ref(null)
@@ -343,7 +349,7 @@ export default {
 
     // 技能操作
     const openAddSkillModal = () => {
-      skillForm.value = { id: null, name: '', description: '', categoryId: '' }
+      skillForm.value = { id: null, name: '', description: '', categoryId: '', tags: '' }
       selectedFile.value = null
       currentFileName.value = ''
       skillModalVisible.value = true
@@ -354,7 +360,8 @@ export default {
         id: skill.id,
         name: skill.name,
         description: skill.description,
-        categoryId: skill.categoryId
+        categoryId: skill.categoryId,
+        tags: skill.tags || ''
       }
       selectedFile.value = null
       currentFileName.value = ''
@@ -381,6 +388,7 @@ export default {
       formData.append('description', skillForm.value.description)
       formData.append('categoryId', skillForm.value.categoryId)
       formData.append('categoryName', category ? category.name : '')
+      formData.append('tags', skillForm.value.tags || '')
 
       if (selectedFile.value) {
         formData.append('zipFile', selectedFile.value)
@@ -394,7 +402,8 @@ export default {
             name: skillForm.value.name,
             description: skillForm.value.description,
             categoryId: skillForm.value.categoryId,
-            categoryName: category ? category.name : ''
+            categoryName: category ? category.name : '',
+            tags: skillForm.value.tags || ''
           }
         })
       } else {

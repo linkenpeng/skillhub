@@ -33,19 +33,25 @@ const upload = multer({
 
 // 获取公开技能列表（已审核）
 router.get('/', async (req, res) => {
-  const { keyword, categoryId } = req.query;
+  const { keyword, categoryId, tag } = req.query;
   let sql = 'SELECT * FROM skills WHERE status = "approved"';
   const params = [];
 
   if (keyword && keyword.trim()) {
-    sql += ' AND (name LIKE ? OR description LIKE ?)';
+    sql += ' AND (name LIKE ? OR description LIKE ? OR tags LIKE ?)';
     const kw = `%${keyword.trim()}%`;
-    params.push(kw, kw);
+    params.push(kw, kw, kw);
   }
 
   if (categoryId) {
     sql += ' AND categoryId = ?';
     params.push(categoryId);
+  }
+
+  if (tag && tag.trim()) {
+    sql += ' AND tags LIKE ?';
+    const tagPattern = `%${tag.trim()}%`;
+    params.push(tagPattern);
   }
 
   sql += ' ORDER BY createdAt DESC';
@@ -94,7 +100,7 @@ router.get('/pending', authMiddleware, requireAdmin, async (req, res) => {
 
 // 新增技能
 router.post('/', authMiddleware, upload.single('zipFile'), async (req, res) => {
-  const { name, description, categoryId, categoryName } = req.body;
+  const { name, description, categoryId, categoryName, tags } = req.body;
   const id = Date.now().toString();
   const status = req.user.role === 'admin' ? 'approved' : 'pending';
   const zipFile = req.file ? req.file.filename : req.body.zipFile || null;
@@ -105,8 +111,8 @@ router.post('/', authMiddleware, upload.single('zipFile'), async (req, res) => {
 
   try {
     await db.run(`
-      INSERT INTO skills (id, name, description, categoryId, categoryName, authorId, authorName, status, downloadCount, favoriteCount, zipFile, rejectReason, createdAt, updatedAt)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO skills (id, name, description, categoryId, categoryName, authorId, authorName, status, downloadCount, favoriteCount, zipFile, tags, rejectReason, createdAt, updatedAt)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
       id,
       name,
@@ -119,6 +125,7 @@ router.post('/', authMiddleware, upload.single('zipFile'), async (req, res) => {
       0,
       0,
       zipFile,
+      tags || null,
       null,
       new Date().toISOString(),
       new Date().toISOString()
@@ -138,7 +145,7 @@ router.post('/', authMiddleware, upload.single('zipFile'), async (req, res) => {
 // 更新技能
 router.put('/:id', authMiddleware, async (req, res) => {
   const { id } = req.params;
-  const { name, description, categoryId, categoryName } = req.body;
+  const { name, description, categoryId, categoryName, tags } = req.body;
 
   // 检查权限
   const existing = await db.get('SELECT * FROM skills WHERE id = ?', id);
@@ -152,13 +159,14 @@ router.put('/:id', authMiddleware, async (req, res) => {
   try {
     await db.run(`
       UPDATE skills
-      SET name = ?, description = ?, categoryId = ?, categoryName = ?, updatedAt = ?
+      SET name = ?, description = ?, categoryId = ?, categoryName = ?, tags = ?, updatedAt = ?
       WHERE id = ?
     `,
       name,
       description || '',
       categoryId,
       categoryName,
+      tags || null,
       new Date().toISOString(),
       id
     );

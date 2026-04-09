@@ -42,6 +42,7 @@ const initTables = async () => {
       downloadCount INTEGER DEFAULT 0,
       favoriteCount INTEGER DEFAULT 0,
       zipFile TEXT,
+      tags TEXT,
       rejectReason TEXT,
       createdAt TEXT NOT NULL,
       updatedAt TEXT NOT NULL
@@ -67,6 +68,24 @@ const initTables = async () => {
       createdAt TEXT DEFAULT ${isSQLite() ? "CURRENT_TIMESTAMP" : "NOW()"},
       updatedAt TEXT DEFAULT ${isSQLite() ? "CURRENT_TIMESTAMP" : "NOW()"},
       PRIMARY KEY (userId, skillId)
+    )
+  `);
+
+  // 创建标签表 - 独立标签表用于统计和筛选
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS tags (
+      id TEXT PRIMARY KEY,
+      name TEXT UNIQUE NOT NULL,
+      createdAt TEXT DEFAULT ${isSQLite() ? "CURRENT_TIMESTAMP" : "NOW()"}
+    )
+  `);
+
+  // 创建技能-标签关联表
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS skill_tags (
+      skillId TEXT NOT NULL,
+      tagId TEXT NOT NULL,
+      PRIMARY KEY (skillId, tagId)
     )
   `);
 };
@@ -141,7 +160,8 @@ const initDefaultData = async () => {
         status: 'approved',
         downloadCount: 238,
         favoriteCount: 45,
-        zipFile: 'openclaw-meituan-process.zip'
+        zipFile: 'openclaw-meituan-process.zip',
+        tags: '美团,数据抓取,Excel,自动化'
       },
       {
         id: '2',
@@ -154,7 +174,8 @@ const initDefaultData = async () => {
         status: 'approved',
         downloadCount: 185,
         favoriteCount: 32,
-        zipFile: 'weather.zip'
+        zipFile: 'weather.zip',
+        tags: '天气,预报,查询,工具'
       },
       {
         id: '3',
@@ -167,7 +188,8 @@ const initDefaultData = async () => {
         status: 'approved',
         downloadCount: 156,
         favoriteCount: 28,
-        zipFile: 'searxng.zip'
+        zipFile: 'searxng.zip',
+        tags: '搜索,隐私,元搜索,开源'
       },
       {
         id: '4',
@@ -180,7 +202,8 @@ const initDefaultData = async () => {
         status: 'approved',
         downloadCount: 134,
         favoriteCount: 25,
-        zipFile: 'healthcheck.zip'
+        zipFile: 'healthcheck.zip',
+        tags: '安全,审计,加固,运维'
       },
       {
         id: '5',
@@ -193,7 +216,8 @@ const initDefaultData = async () => {
         status: 'approved',
         downloadCount: 98,
         favoriteCount: 18,
-        zipFile: 'openclaw-meituan-process.zip'
+        zipFile: 'openclaw-meituan-process.zip',
+        tags: '飞书,文档,协作,办公'
       },
       {
         id: '6',
@@ -206,14 +230,15 @@ const initDefaultData = async () => {
         status: 'pending',
         downloadCount: 0,
         favoriteCount: 0,
-        zipFile: 'find-skills.zip'
+        zipFile: 'find-skills.zip',
+        tags: '技能搜索,发现,工具'
       }
     ];
 
     for (const skill of defaultSkills) {
       await db.run(`
-        INSERT INTO skills (id, name, description, categoryId, categoryName, authorId, authorName, status, downloadCount, favoriteCount, zipFile, rejectReason, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO skills (id, name, description, categoryId, categoryName, authorId, authorName, status, downloadCount, favoriteCount, zipFile, tags, rejectReason, createdAt, updatedAt)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
         skill.id,
         skill.name,
@@ -226,6 +251,7 @@ const initDefaultData = async () => {
         skill.downloadCount,
         skill.favoriteCount,
         skill.zipFile,
+        skill.tags,
         null,
         now,
         now

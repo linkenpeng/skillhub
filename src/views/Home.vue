@@ -7,7 +7,7 @@
           <input
             v-model="searchKeyword"
             type="text"
-            placeholder="搜索技能名称、描述..."
+            placeholder="搜索技能名称、描述、标签..."
             @input="filterSkills"
           >
           <span class="search-icon">🔍</span>
@@ -19,7 +19,7 @@
           <div class="category-tabs">
             <div
               class="category-tab"
-              :class="{ active: currentCategory === null }"
+              :class="{ active: currentCategory === null && currentTag === null }"
               @click="selectCategory(null)"
             >
               全部分类
@@ -28,12 +28,18 @@
               v-for="cat in categories"
               :key="cat.id"
               class="category-tab"
-              :class="{ active: currentCategory === cat.id }"
+              :class="{ active: currentCategory === cat.id && currentTag === null }"
               @click="selectCategory(cat.id)"
             >
               {{ cat.name }}
             </div>
           </div>
+        </div>
+
+        <!-- 当前标签筛选提示 -->
+        <div v-if="currentTag" class="current-tag-filter">
+          <span>当前标签筛选: <strong>#{{ currentTag }}</strong></span>
+          <button class="btn btn-sm btn-outline" @click="clearTagFilter">清除筛选</button>
         </div>
 
         <div v-if="filteredSkills.length === 0" class="empty-state-text">没有找到相关技能</div>
@@ -43,6 +49,8 @@
             :key="skill.id"
             :skill="skill"
             @click="viewDetail(skill.id)"
+            @tag-click="selectTag"
+            @author-click="viewAuthor"
           />
         </div>
       </div>
@@ -89,11 +97,34 @@ export default {
     const store = useStore()
     const searchKeyword = ref('')
     const currentCategory = ref(null)
+    const currentTag = ref(null)
 
     const categories = computed(() => store.state.categories)
-    const filteredSkills = computed(() =>
-      store.getters.searchSkills(searchKeyword.value, currentCategory.value)
-    )
+    const filteredSkills = computed(() => {
+      let skills = store.state.skills.filter(s => s.status === 'approved')
+
+      if (searchKeyword.value) {
+        const kw = searchKeyword.value.toLowerCase()
+        skills = skills.filter(s =>
+          s.name.toLowerCase().includes(kw) ||
+          s.description.toLowerCase().includes(kw) ||
+          (s.tags && s.tags.toLowerCase().includes(kw))
+        )
+      }
+
+      if (currentCategory.value) {
+        skills = skills.filter(s => s.categoryId === currentCategory.value)
+      }
+
+      if (currentTag.value) {
+        const tag = currentTag.value.toLowerCase()
+        skills = skills.filter(s =>
+          s.tags && s.tags.toLowerCase().split(',').some(t => t.trim().toLowerCase() === tag)
+        )
+      }
+
+      return skills.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    })
     const topRanked = computed(() => store.getters.topRanked)
 
     const filterSkills = () => {
@@ -102,10 +133,28 @@ export default {
 
     const selectCategory = (categoryId) => {
       currentCategory.value = categoryId
+      // 切换分类时清除标签筛选
+      currentTag.value = null
+      filterSkills()
+    }
+
+    const selectTag = (tag) => {
+      currentTag.value = tag
+      // 选择标签时清除分类筛选，显示所有分类下匹配该标签的技能
+      currentCategory.value = null
+      filterSkills()
+    }
+
+    const clearTagFilter = () => {
+      currentTag.value = null
     }
 
     const viewDetail = (id) => {
       router.push({ name: 'skill-detail', params: { id } })
+    }
+
+    const viewAuthor = (authorId) => {
+      router.push({ name: 'author', authorId })
     }
 
     onMounted(async () => {
@@ -118,7 +167,7 @@ export default {
           }
         }
         if (store.state.skills.length === 0) {
-          const result = await store.dispatch('fetchSkills')
+          const result = await store.dispatch('fetchSkills', {})
           if (!result.success) {
             toast.error(result.message || '加载技能失败')
           }
@@ -131,13 +180,45 @@ export default {
     return {
       searchKeyword,
       currentCategory,
+      currentTag,
       filteredSkills,
       categories,
       topRanked,
       filterSkills,
       selectCategory,
-      viewDetail
+      selectTag,
+      clearTagFilter,
+      viewDetail,
+      viewAuthor
     }
   }
 }
 </script>
+
+<style scoped>
+.current-tag-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--primary-lighter);
+  border-radius: var(--radius);
+  margin: 16px 0;
+}
+
+.current-tag-filter strong {
+  color: var(--primary-color);
+}
+
+.current-tag-filter .btn-sm {
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.empty-state-text {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-tertiary);
+  font-size: 16px;
+}
+</style>

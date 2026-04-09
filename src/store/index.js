@@ -301,9 +301,9 @@ export default createStore({
     },
 
     // ========== 技能 ==========
-    async fetchSkills({ commit }, { keyword = null, categoryId = null } = {}) {
+    async fetchSkills({ commit }, { keyword = null, categoryId = null, tag = null } = {}) {
       try {
-        const res = await skills.list(keyword, categoryId)
+        const res = await skills.list(keyword, categoryId, tag)
         commit('SET_SKILLS', res.skills)
         return { success: true }
       } catch (e) {
