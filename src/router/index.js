@@ -5,6 +5,7 @@ import Register from '../views/Register.vue'
 import Profile from '../views/Profile.vue'
 import ChangePassword from '../views/ChangePassword.vue'
 import SkillDetail from '../views/SkillDetail.vue'
+import Author from '../views/Author.vue'
 
 const routes = [
   {
@@ -43,6 +44,11 @@ const routes = [
     name: 'skill-detail',
     component: SkillDetail,
     props: route => ({ skillId: route.params.id })
+  },
+  {
+    path: '/author/:authorId',
+    name: 'author',
+    component: Author
   }
 ]
 

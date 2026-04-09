@@ -17,7 +17,7 @@
     </div>
 
     <div class="skill-detail-meta">
-      <span>👤 作者：{{ skill.authorName }}</span>
+      <span>👤 作者：<a class="author-link" @click="goToAuthor(skill.authorId)">{{ skill.authorName }}</a></span>
       <span>⬇️ 下载：{{ skill.downloadCount || 0 }}</span>
       <span>❤️ 收藏：{{ skill.favoriteCount || 0 }}</span>
       <span v-if="ratingCount > 0">⭐ 评分：{{ averageRating }} ({{ ratingCount }}人评分)</span>
@@ -189,6 +189,10 @@ export default {
       router.push({ name: 'home' })
     }
 
+    const goToAuthor = (authorId) => {
+      router.push({ name: 'author', authorId })
+    }
+
     const formatDate = (dateStr) => {
       return new Date(dateStr).toLocaleDateString()
     }
@@ -248,6 +252,7 @@ export default {
       getRatingHint,
       toggleFavorite,
       goHome,
+      goToAuthor,
       formatDate,
       getStatusBadgeClass,
       getStatusText,
@@ -257,3 +262,15 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.author-link {
+  color: var(--primary-color);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.author-link:hover {
+  text-decoration: underline;
+}
+</style>

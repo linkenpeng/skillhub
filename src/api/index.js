@@ -166,7 +166,10 @@ export const skills = {
   rateSkill: (skillId, rating) => request(`/skills/ratings/${skillId}`, {
     method: 'POST',
     body: { rating }
-  })
+  }),
+
+  // 作者主页
+  getAuthor: (authorId) => request(`/skills/author/${authorId}`, { method: 'GET' })
 };
 
 export default { auth, categories, skills };

@@ -352,4 +352,43 @@ router.post('/ratings/:skillId', authMiddleware, async (req, res) => {
   }
 });
 
+// ================ 上传者主页 ================
+
+// 获取作者公开信息和已审核技能列表
+router.get('/author/:authorId', async (req, res) => {
+  const { authorId } = req.params;
+
+  // 获取作者信息
+  const author = await db.get('SELECT id, username, nickname, email, role, createdAt FROM users WHERE id = ?', authorId);
+
+  if (!author) {
+    return res.status(404).json({ error: '作者不存在' });
+  }
+
+  // 获取作者所有已审核技能
+  const skills = await db.all(`
+    SELECT * FROM skills WHERE authorId = ? AND status = 'approved' ORDER BY createdAt DESC
+  `, authorId);
+
+  // 统计数据
+  const totalSkills = skills.length;
+  const totalDownloads = skills.reduce((sum, s) => sum + (s.downloadCount || 0), 0);
+
+  res.json({
+    author: {
+      id: author.id,
+      username: author.username,
+      nickname: author.nickname,
+      email: author.email,
+      role: author.role,
+      createdAt: author.createdAt
+    },
+    stats: {
+      totalSkills,
+      totalDownloads
+    },
+    skills
+  });
+});
+
 export default router;
