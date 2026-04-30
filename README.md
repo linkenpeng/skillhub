@@ -1,6 +1,6 @@
 # SkillHub Hub - Vue 3 版本
 
-一个基于 **Vue 3.6** + **Vite** + **Vuex** 开发的 OpenClaw 技能分享平台纯静态网站。
+一个基于 **Vue 3.6** + **Vite** + **Vuex** 开发的 AI Skill 技能分享平台。
 
 ## 🚀 功能特性
 
@@ -30,35 +30,6 @@
 - ✅ **管理员专用** - 技能审核功能：查看所有待审核技能，支持通过/不通过并填写拒绝原因
 - ✅ **管理员专用** - 技能分类管理：新增、查询、编辑、删除分类
 
-## 🎨 设计风格
-
-- **主色调**: 浅色系（浅灰 `#f5f5f5`、浅蓝 `#e3f2fd`）
-- **设计风格**: 简洁清爽、现代化、响应式
-- **配色方案**: 淡蓝色为主，搭配灰色背景，干净舒适
-
-## 📁 项目结构
-
-```
-openclaw-code/
-├── index.html              # Vite入口
-├── package.json            # 依赖配置
-├── vite.config.js          # Vite配置
-├── .gitignore              # Git忽略配置
-├── src/
-│   ├── main.js             # 应用入口
-│   ├── App.vue             # 根组件
-│   ├── store/index.js      # Vuex状态管理（数据存储）
-│   ├── assets/css/style.css # 全局样式
-│   ├── components/
-│   │   └── SkillCard.vue   # 技能卡片组件
-│   └── views/
-│       ├── Home.vue        # 首页
-│       ├── Login.vue       # 登录页
-│       ├── Register.vue    # 注册页
-│       ├── Profile.vue     # 个人中心
-│       └── SkillDetail.vue # 技能详情页
-└── README.md
-```
 
 ## 🚀 快速启动
 
